@@ -24,6 +24,14 @@ if (/[\r\n]/.test(LINE)) {
   throw new Error("forecast line must be a single line");
 }
 
+// Explicit UTF-8 validation: the gate requires UTF-8 text, and
+// writeFileSync("utf8") would silently replace invalid code points
+// instead of failing, so verify the round-trip first.
+const encoded = new TextEncoder().encode(LINE);
+if (new TextDecoder("utf-8", { fatal: true }).decode(encoded) !== LINE) {
+  throw new Error("forecast line is not valid UTF-8 text");
+}
+
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
 const outPath = join(outDir, "entry.txt");
